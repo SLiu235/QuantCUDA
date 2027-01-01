@@ -1,0 +1,19 @@
+name: GPU validation (requires a configured NVIDIA runner)
+on: workflow_dispatch
+jobs:
+  cuda:
+    runs-on: [self-hosted, linux, x64, gpu]
+    steps:
+      - uses: actions/checkout@v4
+      - run: nvidia-smi
+      - run: nvcc --version
+      - run: make CUDA=1 test-gpu
+      - run: compute-sanitizer --tool memcheck --error-exitcode 1 build/cuda/test_core --cuda
+      - run: compute-sanitizer --tool racecheck --error-exitcode 1 build/cuda/test_core --cuda
+      - run: compute-sanitizer --tool synccheck --error-exitcode 1 build/cuda/test_core --cuda
+      - run: mkdir -p results/gpu
+      - run: build/cuda/quantcuda benchmark --backend cuda --assets 128 --candidates 512 --scenarios 256 --repeats 30 > results/gpu/benchmark.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpu-benchmark
+          path: results/gpu/

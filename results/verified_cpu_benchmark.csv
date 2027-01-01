@@ -1,0 +1,2 @@
+assets,candidates,scenarios,repeats,device,cpu_median_ms,cpu_p95_ms,gpu_kernel_median_ms,gpu_total_median_ms,gpu_total_p95_ms,end_to_end_speedup,max_abs_error
+128,512,256,30,none,4.048625,4.264625,NA,NA,NA,NA,NA
